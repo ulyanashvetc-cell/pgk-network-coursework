@@ -1,0 +1,40 @@
+digraph Lab {
+  graph [fontname="DejaVu Sans", rankdir=TB, splines=ortho, nodesep=0.5, ranksep=0.6, bgcolor="white", label="Рисунок 2 – Схема практического лабораторного стенда (VMware Workstation)", labelloc="b", fontsize=16, pad=0.3];
+  node [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#2E5597", penwidth=1.4, margin=0.14];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#2E5597", penwidth=1.3];
+
+  Internet [label="Интернет\n(физическая сеть ПК-хоста)", shape=ellipse, style=filled, fillcolor="#FFF3D6", color="#B8860B"];
+  NAT [label="VMnet8 (NAT)\nвиртуальная сеть VMware", shape=box, fillcolor="#FDEBD0", color="#B8860B"];
+
+  Internet -> NAT [dir=both];
+
+  subgraph cluster_host {
+    label="Хост: VMware Workstation Pro"; style="rounded"; color="#333333"; fontsize=12;
+
+    RTR [label="ВМ SERVER-RTR\nWindows Server (роль RRAS)\n4 виртуальных адаптера:\nWAN — VMnet8 (NAT)\nLAN1 — 10.10.1.1\nLAN2 — 10.10.2.1\nLAN3 — 10.10.3.1", fillcolor="#D9E8FC"];
+
+    NAT -> RTR [dir=both];
+
+    subgraph cluster_lan1 {
+      label="VMnet2 — LAN1 — 10.10.1.0/24\n«Бухгалтерия»"; style="rounded,dashed"; color="#555555"; fontsize=11;
+      PCBUH [label="ВМ PC-BUH01\nклиент домена pgk.local\n10.10.1.10\nсофтфон, SIP 101", fillcolor="#FFF0F0", color="#B33939"];
+    }
+    RTR -> PCBUH [dir=both];
+
+    subgraph cluster_lan2 {
+      label="VMnet3 — LAN2 — 10.10.2.0/24\n«Склад / Продажи»"; style="rounded,dashed"; color="#555555"; fontsize=11;
+      PCSKLAD [label="ВМ PC-SKLAD01\nклиент домена pgk.local\n10.10.2.10\nсофтфон, SIP 102", fillcolor="#FFF0F0", color="#B33939"];
+      PCPROD [label="ВМ PC-PRODAZH01\nклиент домена pgk.local\n10.10.2.11\nсофтфон, SIP 103", fillcolor="#FFF0F0", color="#B33939"];
+    }
+    RTR -> PCSKLAD [dir=both];
+    RTR -> PCPROD [dir=both];
+
+    subgraph cluster_lan3 {
+      label="VMnet4 — LAN3 — 10.10.3.0/24\n«Серверный сегмент»"; style="rounded,dashed"; color="#555555"; fontsize=11;
+      DC [label="ВМ SERVER-DC\nWindows Server\nAD DS + DNS + общие папки\n10.10.3.10", fillcolor="#E4F6E1", color="#2E7D32"];
+      PBX [label="ВМ SERVER-PBX\nLinux + Asterisk/FreePBX\n10.10.3.20", fillcolor="#E4F6E1", color="#2E7D32"];
+    }
+    RTR -> DC [dir=both];
+    RTR -> PBX [dir=both];
+  }
+}

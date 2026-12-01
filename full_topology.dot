@@ -1,0 +1,63 @@
+digraph Full {
+  graph [fontname="DejaVu Sans", rankdir=TB, splines=ortho, nodesep=0.55, ranksep=0.65, bgcolor="white", label="Рисунок 1 – Логическая топология компьютерной сети ООО «ПГК»", labelloc="b", fontsize=16, pad=0.3];
+  node [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#2E5597", penwidth=1.4, margin=0.14];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#2E5597", penwidth=1.3];
+
+  Internet [label="Интернет", shape=ellipse, style=filled, fillcolor="#FFF3D6", color="#B8860B"];
+  RTR [label="Сервер 3:\nпограничный сервер-маршрутизатор\n(Windows Server + роль RRAS)\nNAT в Интернет + маршрутизация\nмежду 5 сегментами сети", fillcolor="#D9E8FC"];
+  CORE [label="Ядро сети\n(распределение по сегментам)", shape=box, fillcolor="#D9E8FC"];
+
+  Internet -> RTR [dir=both];
+  RTR -> CORE [dir=both];
+
+  subgraph cluster_srv {
+    label="Серверный сегмент (IT)\nVLAN 10 — 10.10.3.0/24 — 10 пользователей"; style="rounded,dashed"; color="#555555"; fontsize=11;
+    DC [label="Сервер 1:\nКонтроллер домена\nAD DS + DNS + файловое\nхранилище\n10.10.3.10", fillcolor="#E4F6E1", color="#2E7D32"];
+    PBX [label="Сервер 2:\nIP-АТС\nAsterisk / FreePBX\n10.10.3.20", fillcolor="#E4F6E1", color="#2E7D32"];
+    SWSRV [label="Коммутатор\nсегмента IT", shape=box];
+    SWSRV -> DC [dir=both]; SWSRV -> PBX [dir=both];
+  }
+  CORE -> SWSRV [dir=both];
+
+  subgraph cluster_mgmt {
+    label="Сегмент «Руководство»\nVLAN 20 — 10.10.1.0/24 — 10 пользователей"; style="rounded,dashed"; color="#555555"; fontsize=11;
+    SWM [label="Коммутатор", shape=box];
+    PCM [label="Рабочие станции\nруководства\n(10 ПК)"];
+    SWM -> PCM [dir=both];
+  }
+  CORE -> SWM [dir=both];
+
+  subgraph cluster_buh {
+    label="Сегмент «Бухгалтерия и финансы»\nVLAN 21 — 10.10.1.0/24 (продолж.) — 15 пользователей"; style="rounded,dashed"; color="#555555"; fontsize=11;
+    SWB [label="Коммутатор", shape=box];
+    PCB [label="Рабочие станции\nбухгалтерии\n(15 ПК)\nIP-телефоны (SIP 1xx)"];
+    SWB -> PCB [dir=both];
+  }
+  CORE -> SWB [dir=both];
+
+  subgraph cluster_log {
+    label="Сегмент «Логистика и диспетчерская»\nVLAN 30 — 10.10.2.0/24 — 25 пользователей"; style="rounded,dashed"; color="#555555"; fontsize=11;
+    SWL [label="Коммутатор", shape=box];
+    PCL [label="Рабочие станции\nдиспетчерской\n(25 ПК)\nIP-телефоны (SIP 2xx)"];
+    SWL -> PCL [dir=both];
+  }
+  CORE -> SWL [dir=both];
+
+  subgraph cluster_sklad {
+    label="Сегмент «Склад»\nVLAN 31 — 10.10.2.0/24 (продолж.) — 20 пользователей"; style="rounded,dashed"; color="#555555"; fontsize=11;
+    SWS [label="Коммутатор", shape=box];
+    PCS [label="Рабочие станции\nсклада\n(20 ПК)\nIP-телефоны (SIP 3xx)"];
+    SWS -> PCS [dir=both];
+  }
+  CORE -> SWS [dir=both];
+
+  subgraph cluster_prod {
+    label="Сегмент «Продажи и работа с клиентами»\nVLAN 32 — 10.10.2.0/24 (продолж.) — 20 пользователей"; style="rounded,dashed"; color="#555555"; fontsize=11;
+    SWP [label="Коммутатор", shape=box];
+    PCP [label="Рабочие станции\nотдела продаж\n(20 ПК)\nIP-телефоны (SIP 4xx)"];
+    SWP -> PCP [dir=both];
+  }
+  CORE -> SWP [dir=both];
+
+  { rank=same; SWSRV; SWM; SWB; SWL; SWS; SWP; }
+}
